@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppGameo - Games & Apps Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            /* Dark blue gradient background */
+            background: radial-gradient(circle at top, #0b2161, #020b26);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+        }
+        
+        /* --- العنوان الجديد (AppGameo) --- */
+        .page-header {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 30px;
+            padding: 10px 0;
+        }
+
+        .page-title {
+            font-size: 2.5rem; /* حجم كبير وواضح */
+            font-weight: 900; /* خط سميك جدا */
+            color: white;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(100, 255, 218, 0.4); /* تأثير خفيف حول النص */
+        }
+        
+        .page-title span {
+            color: #64ffda; /* تمييز حرف 'o' بلون التيركواز */
+        }
+        /* ---------------------------------- */
+
+        /* Search Bar */
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 20px 0 20px 0; 
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px 15px 50px; 
+            border-radius: 30px;
+            border: 2px solid #05164d;
+            background-color: rgba(5, 22, 77, 0.8);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px; 
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64ffda;
+        }
+
+        /* Filtering Menu */
+        .filter-menu {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: #05164d;
+            color: #a0aec0;
+            border: 1px solid #0d246e;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .filter-btn:hover {
+            color: white;
+            background-color: #0d246e;
+        }
+
+        .filter-btn.active {
+            background-color: #64ffda; 
+            color: #020b26;
+            border-color: #64ffda;
+        }
+
+        /* Grid and Cards */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background-color: #05164d;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #0d246e;
+        }
+
+        .card.hidden {
+            display: none !important;
+        }
+
+        .game-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            margin: 0 auto 15px;
+            object-fit: cover;
+            background-color: #000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .game-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .meta-info {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin-bottom: 15px;
+        }
+
+        .platforms {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+
+        .fa-android { color: #a4c639; }
+        .fa-windows { color: #0078d7; }
+        .fa-apple { color: #ffffff; }
+
+        .btn {
+            background-color: #64ffda;
+            color: #020b26;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: block;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background-color: #4cdbc0;
+            box-shadow: 0 0 10px #64ffda;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            color: #a0aec0;
+            display: none;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchBox" class="search-input" placeholder="Search for your favorite game or app...">
+    </div>
+
+    <header class="page-header">
+        <h1 class="page-title">AppGame<span>o</span></h1>
+    </header>
+
+    <div class="filter-menu">
+        <button class="filter-btn active" data-category="all">All</button>
+        <button class="filter-btn" data-category="game">Games</button>
+        <button class="filter-btn" data-category="app">Apps</button>
+    </div>
+
+    <div class="grid-container" id="cardsArea">
+        
+        <div class="card category-game">
+            <img src="https://www.latestmodapks.com/wp-content/uploads/2023/03/Baseball9-Mod-Logo.png" alt="Baseball 9" class="game-img">
+            <div class="game-title">BASEBALL 9<br><span style="font-size:0.8em; color:#4cdbc0;">(MOD, Unlimited Money)</span></div>
+            <div class="meta-info">Available Platforms:</div>
+            <div class="platforms">
+                <i class="fab fa-android"></i>
+                <i class="fab fa-apple"></i>
+            </div>
+            <a href="https://redirectapps.org/cl/i/34741w" class="btn">Download <i class="fa-solid fa-download"></i></a>
+        </div>
+
+        <div class="card category-game">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png" alt="GTA 5" class="game-img">
+            <div class="game-title">GTA 5 APK.MOD<br><span style="font-size:0.8em; color:#4cdbc0;">[Unlocked | Money]</span></div>
+            <div class="meta-info">Available Platforms:</div>
+            <div class="platforms">
+                <i class="fab fa-android"></i>
+                <i class="fab fa-windows"></i>
+            </div>
+            <a href="https://redirectapps.org/cl/i/34741w" class="btn">Download <i class="fa-solid fa-download"></i></a>
+        </div>
+
+        <div class="card category-game">
+            <img src="https://devforum-uploads.s3.dualstack.us-east-2.amazonaws.com/uploads/original/4X/7/3/e/73e99bc29b53d46c53a257709a18fe63361cce23.png" alt="Roblox" class="game-img">
+            <div class="game-title">Roblox Mod Menu<br><span style="font-size:0.8em; color:#4cdbc0;">Unlimited Robux</span></div>
+            <div class="meta-info">Available Platforms:</div>
+            <div class="platforms">
+                <i class="fab fa-android"></i>
+                <i class="fab fa-apple"></i>
+                <i class="fab fa-windows"></i>
+            </div>
+            <a href="https://redirectapps.org/cl/i/34741w" class="btn">Download <i class="fa-solid fa-download"></i></a>
+        </div>
+
+        <div class="card category-app">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbO2BDUlVxUIfqMuSITxJlf-ig34u4dtT67O82TqffcM8SIpRw_oi2ZUs&s=10" alt="capcute Pro" class="game-img">
+            <div class="game-title">capcute PRO <br><span style="font-size:0.8em; color:#4cdbc0;">(MOD, Premium Unlocked)</span></div>
+            <div class="meta-info">Available Platforms:</div>
+            <div class="platforms">
+                <i class="fab fa-android"></i>
+                <i class="fab fa-apple"></i>
+            </div>
+            <a href="https://redirectapps.org/cl/i/34741w" class="btn">Download <i class="fa-solid fa-download"></i></a>
+        </div>
+
+        <div class="card category-app">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAz1nJ9_4MtIk9F30b5bYwppQPot8BUkZRpgAyzAlLug&s=10" alt="picsart" class="game-img">
+            <div class="game-title">picsart PRO<br><span style="font-size:0.8em; color:#4cdbc0;">(Unlocked All Features)</span></div>
+            <div class="meta-info">Available Platforms:</div>
+            <div class="platforms">
+                <i class="fab fa-android"></i>
+                <i class="fab fa-apple"></i>
+            </div>
+            <a href="https://redirectapps.org/cl/i/34741w" class="btn">Download <i class="fa-solid fa-download"></i></a>
+        </div>
+
+        <div class="no-results" id="noRes">No results found matching your search.</div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchBox');
+        const cards = document.querySelectorAll('.card');
+        const msg = document.getElementById('noRes');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        // 1. Filtering Logic
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const category = button.getAttribute('data-category');
+                
+                // Update active button state
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Show/hide cards based on category
+                cards.forEach(card => {
+                    const isApp = card.classList.contains('category-app');
+                    const isGame = card.classList.contains('category-game');
+                    
+                    if (category === 'all' || (category === 'app' && isApp) || (category === 'game' && isGame)) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+
+                // Run search logic on the current filtered view
+                filterAndSearch(searchInput.value);
+            });
+        });
+
+
+        // 2. Search Logic
+        searchInput.addEventListener('keyup', (e) => {
+            filterAndSearch(e.target.value);
+        });
+
+
+        function filterAndSearch(searchTerm) {
+            const term = searchTerm.toLowerCase();
+            let hasResults = false;
+            
+            // Get the currently active filter category
+            const activeCategory = document.querySelector('.filter-btn.active').getAttribute('data-category');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.game-title').innerText.toLowerCase();
+                const isApp = card.classList.contains('category-app');
+                const isGame = card.classList.contains('category-game');
+
+                // Category Check
+                const categoryMatch = (activeCategory === 'all') || 
+                                      (activeCategory === 'app' && isApp) ||
+                                      (activeCategory === 'game' && isGame);
+
+
+                if (categoryMatch && title.includes(term)) {
+                    card.style.display = 'flex';
+                    hasResults = true;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show 'No Results' message
+            msg.style.display = hasResults ? 'none' : 'block';
+        }
+
+        // Initialize view: Trigger the 'All' filter on load
+        document.querySelector('.filter-btn.active').click();
+
+    </script>
+</body>
+</html>
